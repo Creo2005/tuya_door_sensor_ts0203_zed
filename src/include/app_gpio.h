@@ -398,6 +398,73 @@ static inline void app_gpio_init(int anaRes_init_en) {
             }
 
             break;
+        case DEVICE_MODEL_5:
+            /* ZY-ZD03-ZTU V1.2 - model_5
+             *
+             * door gpio   - PD7, as gpio, input
+             * button gpio - PC0, as gpio, PM_PIN_PULLUP_1M, input
+             * led gpio    - PD3, as gpio, on = 1, off = 0, output
+             * debug gpio  - PB1, as gpio, PM_PIN_PULLUP_1M, output
+             *
+             * Not taken from a register dump of the stock firmware: built from model_3
+             * (same ZTU module) with only the used pins enabled as inputs, so that
+             * unconnected pins do not have their input buffers on.
+             */
+
+            //PA group (as model_3, PA7 - SWS)
+            reg_gpio_pa_setting1 = 0xFFFF80;
+            reg_gpio_pa_setting2 = 0x7FFF00;
+
+            //PB group
+            //input en - none
+            analog_write(areg_gpio_pb_ie, 0x00); // bit 7 - PB7 ... 0 - PB0, 1 - en, 0 - dis
+            //output en - PB1 (debug)
+            reg_gpio_pb_oen = 0xFD; // bit 7 - PB7 ... 0 - PB0, 0 - en, 1 - dis
+            //data out
+            reg_gpio_pb_out = 0x02; // bit 7 - PB7 ... 0 - PB0, 1 - en, 0, dis
+            //ds
+            analog_write(areg_gpio_pb_ds, 0xFF);
+            //func as GPIO (as model_3)
+            reg_gpio_pb_gpio = 0x3F;
+
+            //PC group
+            //ie - PC0 (button)
+            analog_write(areg_gpio_pc_ie, 0x01);
+            //oen - as model_3 (PC5 output)
+            reg_gpio_pc_oen = 0xDF;
+            //dataO
+            reg_gpio_pc_out = 0x20;
+            //ds
+            analog_write(areg_gpio_pc_ds, 0xFF);
+            reg_gpio_pc_gpio = 0xFF;
+
+            //PD group
+            //setting1: [15:8] ie - PD7 (door), [23:16] oen - PD3 (led) output, [31:24] dataO - PD3 led
+            if (first_start) reg_gpio_pd_setting1 = 0x00F78000;
+            else reg_gpio_pd_setting1 = led_status()?(0x00F78000 | (BIT(3) << 24)):0x00F78000;
+            //setting2: [15:8] ds, [23:16] func as GPIO
+            reg_gpio_pd_setting2 = 0xFFFF00;
+
+            if(anaRes_init_en) {
+                // WakeUp src PA0-PA3
+                analog_write(0x0e, 0);
+                // WakeUp src PA4-PA7 - PA7 (SWS) pull-up 1M
+                analog_write(0x0f, 0x40);
+                // WakeUp src PB0-PB3 - PB1 (debug) pull-up 1M
+                analog_write(0x10, 0x04);
+                // WakeUp src PB4-PB7
+                analog_write(0x11, 0x00);
+                // WakeUp src PC0-PC3 - PC0 (button) pull-up 1M
+                analog_write(0x12, 0x01);
+                // WakeUp src PC4-PC7
+                analog_write(0x13, 0x00);
+                // WakeUp src PD0-PD3
+                analog_write(0x14, 0x00);
+                // WakeUp src PD4-PD7 - PD7 (door) no pull, external pull-up
+                analog_write(0x15, 0x00);
+            }
+
+            break;
         default:
             reg_gpio_pa_setting1 =
                 (PA0_INPUT_ENABLE<<8)   | (PA1_INPUT_ENABLE<<9) | (PA2_INPUT_ENABLE<<10)    | (PA3_INPUT_ENABLE<<11) |

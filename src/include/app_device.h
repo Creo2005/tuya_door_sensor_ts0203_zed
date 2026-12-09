@@ -18,6 +18,7 @@ typedef enum {
     DEVICE_MODEL_2,                        /* TS0203 _TZ3000_hufxidjp Tuya */
     DEVICE_MODEL_3,                        /* TS0203 _TZ3000_6zvw8ham Tuya */
     DEVICE_MODEL_4,                        /* ZG-102Z HOBEIAN HOBEIAN      */
+    DEVICE_MODEL_5,                        /* ZY-ZD03-ZTU V1.2 (230V presence) */
     DEVICE_MODEL_MAX
 } device_model_t;
 

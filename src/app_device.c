@@ -67,6 +67,10 @@ static void device_model_init() {
                 productLabel[7] = '0';
                 productLabel[8] = '4';
                 break;
+            case DEVICE_MODEL_5:
+                productLabel[7] = '0';
+                productLabel[8] = '5';
+                break;
             default:
                 productLabel[7] = '0';
                 productLabel[8] = '0';
@@ -217,6 +221,39 @@ void device_init() {
         device_door[devi].led_on = 0;
         device_door[devi].led_off = 1;
         device_door[devi].door_gpio.gpio = GPIO_PC1;
+        device_door[devi].door_gpio.input = ON;
+        device_door[devi].door_gpio.output = OFF;
+        device_door[devi].door_gpio.func = AS_GPIO;
+        device_door[devi].door_debounce = DOOR_DEBOUNCE_MS;
+        device_door[devi].debug_gpio.gpio = GPIO_PB1;
+        device_door[devi].debug_gpio.input = OFF;
+        device_door[devi].debug_gpio.output = ON;
+        device_door[devi].debug_gpio.func = AS_GPIO;
+        device_door[devi++].debug_gpio.pull = PM_PIN_PULLUP_1M;
+
+        /*
+         * ZY-ZD03-ZTU V1.2 - model_5
+         * Door/window sensor board ZY-ZD03-ZTU_V1.2 (2024-11-25) on ZTU module,
+         * used as a 230V presence sensor (optocoupler output instead of Hall sensor U3).
+         *
+         * door gpio   - PD7 (ZTU pin 2), as gpio, input (external pull-up on the optocoupler module)
+         * button gpio - PC0 (ZTU pin 3), as gpio, PM_PIN_PULLUP_1M, input (external R8 pull-up to VBAT)
+         * led gpio    - PD3 (ZTU pin 1), as gpio, on = 1, output (drives Q3; LED D1 may be removed)
+         * debug gpio  - PB1, as gpio, PM_PIN_PULLUP_1M, output
+         */
+        device_door[devi].device_en = OFF;
+        device_door[devi].button_gpio.gpio = GPIO_PC0;
+        device_door[devi].button_gpio.input = ON;
+        device_door[devi].button_gpio.output = OFF;
+        device_door[devi].button_gpio.func = AS_GPIO;
+        device_door[devi].button_gpio.pull = PM_PIN_PULLUP_1M;
+        device_door[devi].led_gpio.gpio = GPIO_PD3;
+        device_door[devi].led_gpio.input = OFF;
+        device_door[devi].led_gpio.output = ON;
+        device_door[devi].led_gpio.func = AS_GPIO;
+        device_door[devi].led_on = 1;
+        device_door[devi].led_off = 0;
+        device_door[devi].door_gpio.gpio = GPIO_PD7;
         device_door[devi].door_gpio.input = ON;
         device_door[devi].door_gpio.output = OFF;
         device_door[devi].door_gpio.func = AS_GPIO;
