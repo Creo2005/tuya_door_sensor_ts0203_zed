@@ -54,6 +54,7 @@ The sensor runs its own firmware from this repository and appears in Zigbee2MQTT
 | 10 kΩ resistor, 0.25 W | Added to the module. |
 | CR2032 battery | |
 | Two thin wires | Module → Zigbee board. |
+| USB-UART adapter (3.3 V) and a 1 kΩ resistor | Only for the first flashing. |
 | DIN-rail holder (optional) | 3D-printed, see [below](#din). |
 
 ## <a id="module-mod">Optocoupler module: what to change</a>
@@ -98,44 +99,64 @@ The stock Tuya firmware cannot be replaced over the air, so the first time you f
 
 The firmware file `ztu_230v_presence_V*.bin` is in [Releases](https://github.com/Creo2005/tuya_door_sensor_ts0203_zed/releases).
 
-**Pins of the ZTU module:** 4 = SWS, 6 = PA0, 13 = GND, 14 = VCC.
+The board has a 5-pad header **J1** on the battery side (GND, RST, RX, TX, VBAT). Two more wires go straight to the ZTU module: **pin 4 = SWS** and **pin 6 = PA0** (pins are counted on the left row from the top, antenna up).
 
-**Connection** (tested with a CH340 adapter):
+<img src="doc/presence_230v/zigbee_board_j1.jpg" width="35%"/>
 
-| USB-UART adapter | ZTU module |
+**Connection** (this is how the author's sensor was flashed, with a CH340G adapter):
+
+| USB-UART adapter | Board |
 |---|---|
-| GND | pin 13 (GND) |
-| 3.3V | pin 14 (VCC), **remove the battery** |
-| RXD | pin 4 (SWS) |
-| TXD | pin 6 (PA0) |
+| RXD | **J1 TX** and **ZTU pin 4 (SWS)** |
+| TXD | **ZTU pin 6 (PA0)** |
 | 1 kΩ resistor between the adapter's **TXD and RXD** | |
+| RTS | J1 RST |
+| 3V3 | J1 VBAT |
+| GND | J1 GND |
+| 5V, CTS | not connected |
 
-The ZTU module has no reset pin, so the chip is started by switching its power on while the utility is already trying to connect.
+J1 RX stays free. **Remove the battery** while the adapter is connected.
 
-1. Make a backup of the whole flash first (keep it: it is the only way back to the stock firmware):
+Why PA0: the utility first wakes the chip through SWS and loads a small loader (`floader.bin`) into it. The loader then receives commands on PA0 and answers on PB1 (J1 TX). PA0 is not on J1, so it needs its own wire.
 
-   ```
-   python TlsrComProg.py -p COM4 -t 5000 rf 0 0x80000 backup_512k.bin
-   ```
+The commands below are exactly those used for the author's sensor (`COM4` is the adapter's port). The utility resets the chip through RTS by itself.
 
-   Run the command, then connect 3.3 V to pin 14 during the 5 seconds of `-t 5000`.
-
-2. Erase the firmware and the old Tuya settings. The area from `0x76000` (MAC address and RF calibration) is kept:
-
-   ```
-   python TlsrComProg.py -p COM4 -t 5000 es 0 0x76000
-   ```
-
-3. Write the firmware:
+1. Make a backup of the whole flash (keep it: it is the only way back to the stock firmware):
 
    ```
-   python TlsrComProg.py -p COM4 -t 5000 wf 0 ztu_230v_presence_V1.0.07.bin
+   python TlsrComProg.py -p COM4 rf 0 0x80000 backup_512k.bin
    ```
 
-4. Disconnect the adapter, insert the battery and pair the sensor (hold the button for 5 s).
+2. Erase the stock firmware and its settings, from the beginning up to `0x76000`:
+
+   ```
+   python TlsrComProg.py -p COM4 es 0 0x76000
+   ```
+
+3. Erase the upper settings area, from `0x78000` to the end:
+
+   ```
+   python TlsrComProg.py -p COM4 es 0x78000 0x8000
+   ```
+
+   The sectors `0x76000` and `0x77000` (MAC address and RF calibration) are left untouched.
+
+4. Write the firmware:
+
+   ```
+   python TlsrComProg.py -p COM4 we 0 ztu_230v_presence_V1.0.07.bin
+   ```
+
+5. Disconnect the adapter, insert the battery and pair the sensor (hold the button for 5 s).
+
+Notes on a CH340 adapter under Windows:
+
+- The line `Warning: Wrong RX-TX connection?` may appear on every run. If the chip and flash are detected after it (`ChipID: 0x5562`, `Flash JEDEC ID: c86013, Size: 512 kbytes`), everything is fine.
+- With the original script the author got `Error: Check connection to the module!` until the serial timeouts were made longer (`serialPort.timeout = 0.2`) and `serialPort.flush()` was added before the echo check and after `cpu go Start`.
+- Reading the whole flash back for verification sometimes stops with `Error Read Flash data` at random addresses. This is a read problem of the adapter, not a write error.
 
 > [!WARNING]
-> Do not use `ea` (erase all): it also erases the MAC address and calibration data at `0x76000`.
+> Do not use `ea` (erase all): it also erases the MAC address and calibration data at `0x76000`–`0x77FFF`.
 
 ## <a id="flash-ota">Firmware: updates (OTA)</a>
 
