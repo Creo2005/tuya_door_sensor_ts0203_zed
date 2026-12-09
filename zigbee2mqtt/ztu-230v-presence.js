@@ -45,5 +45,6 @@ export default {
             voltageReportingConfig: {min: 3600, max: 0, change: 0},
         }),
     ],
+    ota: true,
     meta: {},
 };
