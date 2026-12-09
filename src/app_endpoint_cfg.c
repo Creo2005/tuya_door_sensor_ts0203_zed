@@ -44,7 +44,7 @@ const uint16_t app_ep1_inClusterList[] =
     ZCL_CLUSTER_GEN_POLL_CONTROL,
 #endif
     ZCL_CLUSTER_GEN_POWER_CFG,
-#ifdef ZCL_ON_OFF_SWITCH_CFG
+#if defined(ZCL_ON_OFF_SWITCH_CFG) && !PRESENCE_230V
     ZCL_CLUSTER_GEN_ON_OFF_SWITCH_CONFIG,
 #endif
 #ifdef ZCL_IAS_ZONE
@@ -57,10 +57,10 @@ const uint16_t app_ep1_inClusterList[] =
  */
 const uint16_t app_ep1_outClusterList[] =
 {
-#ifdef ZCL_GROUP
+#if defined(ZCL_GROUP) && !PRESENCE_230V
     ZCL_CLUSTER_GEN_GROUPS,
 #endif
-#ifdef ZCL_SCENE
+#if defined(ZCL_SCENE) && !PRESENCE_230V
     ZCL_CLUSTER_GEN_SCENES,
 #endif
 #ifdef ZCL_OTA
@@ -69,7 +69,7 @@ const uint16_t app_ep1_outClusterList[] =
 #ifdef ZCL_ZLL_COMMISSIONING
     ZCL_CLUSTER_TOUCHLINK_COMMISSIONING,
 #endif
-#ifdef ZCL_ON_OFF
+#if defined(ZCL_ON_OFF) && !PRESENCE_230V
     ZCL_CLUSTER_GEN_ON_OFF,
 #endif
 };

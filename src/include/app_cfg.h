@@ -54,8 +54,14 @@
  * max 24 symbols
  */
 
+#if PRESENCE_230V
+/* 230V presence sensor (model_5): own identity, own Zigbee2MQTT converter */
+#define ZCL_BASIC_MFG_NAME     {8,'C','r','e','o','-','D','I','Y'}
+#define ZCL_BASIC_MODEL_ID     {17,'Z','T','U','-','2','3','0','V','-','P','R','E','S','E','N','C','E'}
+#else
 #define ZCL_BASIC_MFG_NAME     {10,'S','l','a','c','k','y','-','D','I','Y'}
 #define ZCL_BASIC_MODEL_ID     {14,'T','S','0','2','0','3','-','z','2','0','-','S','l','D'}
+#endif
 
 /**********************************************************************
  * Version configuration

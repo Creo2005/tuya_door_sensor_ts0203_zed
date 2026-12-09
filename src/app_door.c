@@ -8,6 +8,7 @@ static uint8_t close_count = 0;
 static uint32_t time_open = 0;
 static uint32_t time_close = 0;
 
+#if !PRESENCE_230V
 static ev_timer_event_t *timerDelayOnEvt = NULL;
 static ev_timer_event_t *timerDelayOffEvt = NULL;
 
@@ -30,11 +31,14 @@ static int32_t delay_offCb(void *args) {
     timerDelayOffEvt = NULL;
     return -1;
 }
+#endif
 
 void door_handler() {
 
+#if !PRESENCE_230V
     zcl_onOffSwitchCfgAttr_t *onoffCfgAttrs = zcl_onOffSwitchCfgAttrGet();
     uint8_t cmd_onoff;
+#endif
 
     if (zb_getLocalShortAddr() >= 0xFFF8) return;
     if (!zb_isDeviceJoinedNwk()) zb_rejoinReq(zb_apsChannelMaskGet(), g_bdbAttrs.scanDuration);
@@ -57,6 +61,7 @@ void door_handler() {
                 APP_DEBUG(DEBUG_DOOR_EN, "door is open\r\n");
                 open_count++;
                 door_ias(DOOR_OPEN);
+#if !PRESENCE_230V
                 cmd_onoff = ZCL_CMD_ONOFF_ON;
                 switch(onoffCfgAttrs->switchActions) {
                     case ZCL_SWITCH_ACTION_OFF_ON:
@@ -82,6 +87,7 @@ void door_handler() {
                 } else {
                     cmdOnOff(cmd_onoff);
                 }
+#endif
             }
         }
     } else {
@@ -102,6 +108,7 @@ void door_handler() {
                 APP_DEBUG(DEBUG_DOOR_EN, "door is close\r\n");
                 close_count++;
                 door_ias(DOOR_CLOSE);
+#if !PRESENCE_230V
                 cmd_onoff = ZCL_SWITCH_ACTION_ON_OFF;
                 switch(onoffCfgAttrs->switchActions) {
                     case ZCL_SWITCH_ACTION_OFF_ON:
@@ -127,10 +134,13 @@ void door_handler() {
                 } else {
                     cmdOnOff(cmd_onoff);
                 }
+#endif
             }
         }
     }
+#if !PRESENCE_230V
     app_deferredCmdOnOff();
+#endif
 }
 
 
