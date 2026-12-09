@@ -154,6 +154,20 @@ void stack_init(void)
  *
  * @return  None
  */
+#if PRESENCE_230V
+/* Re-send the current 230V state every STATE_RESEND_INTERVAL, so that a
+ * status change notification lost in the network is corrected without
+ * waiting for the next real change of the input. */
+#define STATE_RESEND_INTERVAL   TIMEOUT_30MIN
+
+static int32_t stateResendCb(void *arg) {
+    if (zb_isDeviceJoinedNwk()) {
+        door_ias(g_appCtx.open);
+    }
+    return 0;
+}
+#endif
+
 void user_app_init(void)
 {
 
@@ -186,6 +200,10 @@ void user_app_init(void)
     g_appCtx.timerBatteryEvt = TL_ZB_TIMER_SCHEDULE(batteryCb, NULL, 5000);
 #else
     g_appCtx.timerBatteryEvt = TL_ZB_TIMER_SCHEDULE(batteryCb, NULL, BATTERY_TIMER_INTERVAL);
+#endif
+
+#if PRESENCE_230V
+    TL_ZB_TIMER_SCHEDULE(stateResendCb, NULL, STATE_RESEND_INTERVAL);
 #endif
 
     APP_DEBUG(DEBUG_GPIO_EN, "model_in_flash: %d\r\n", model_in_flash);
