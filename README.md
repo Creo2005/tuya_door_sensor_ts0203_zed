@@ -1,151 +1,213 @@
-# <a id="Top">Tuya open/close sensor Zigbee with custom firmware</a>
+# <a id="Top">230V Presence Sensor (Zigbee, CR2032)</a>
 
-[![](https://img.shields.io/badge/Repository-tuya__door__sensor__ts0203__zed-blue.svg?logo=github)](https://github.com/slacky1965/tuya_door_sensor_ts0203_zed)
-[![](https://img.shields.io/github/v/release/slacky1965/tuya_door_sensor_ts0203_zed.svg)](https://github.com/slacky1965/tuya_door_sensor_ts0203_zed/releases)
+**English** | [Українська](README.uk.md)
 
-<img src="doc/images/ae.jpg"/>
+A battery-powered Zigbee sensor that reports whether there is **230 V on a line**. It is useful for power-outage notifications, for switching loads (a boiler, for example) only when the mains are present, and so on.
 
-<!--
-| Custom Model | Zigbee Model | Z2M Model | Zigbee Manufacturer | Manufacturer | Update method | Photo    |
-|:------------:|:------------:|:---------:|:-------------------:|:------------:|:-------------:|:--------:|
-| model_1      | TS0203       | TS0203    | Zbeacon             | Tuya         | OTA file      | :camera: |
-| model_2      | TS0203       | TS0203    | _TZ3000_hufxidjp    | Tuya         | OTA file      | :camera: |
--->
+It is built from two cheap ready-made boards:
 
-| Custom Model | Original Zigbee Model | Original Z2M Model | Original Zigbee Manufacturer | Original Manufacturer | Update method | Photo    |
-|:------------:|:------------:|:---------:|:-------------------:|:------------:|:-------------:|:--------:|
-| model_1 | TS0203 | [TS0203](https://www.zigbee2mqtt.io/devices/TS0203.html) | Zbeacon | [Tuya](https://www.zigbee2mqtt.io/supported-devices/#v=Tuya)         | [OTA file](https://github.com/slacky1965/tuya_door_sensor_ts0203_zed/raw/refs/heads/main/bin/1286-0202-1111114b-tuya_door_sensor_ts0203_zed_model_1.zigbee) | [<img src="doc/images/camera.png" width="20%" height="auto">](doc/images/device_Zbeacon.jpg) [<img src="doc/images/camera.png" width="20%" height="auto">](doc/images/device_Zbeacon_short_board.jpg) |
-| model_2 | TS0203 | [TS0203](https://www.zigbee2mqtt.io/devices/TS0203.html) | _TZ3000_hufxidjp | [Tuya](https://www.zigbee2mqtt.io/supported-devices/#v=Tuya) | [OTA file](https://github.com/slacky1965/tuya_door_sensor_ts0203_zed/raw/refs/heads/main/bin/1141-d3a3-1111114b-tuya_door_sensor_ts0203_zed_model_2.zigbee) | [<img src="doc/images/camera.png" width="20%" height="auto">](doc/images/device_TZ3000_hufxidjp.jpg) |
-| model_3 | TS0203 | [TS0203](https://www.zigbee2mqtt.io/devices/TS0203.html) | _TZ3000_6zvw8ham _TZ3000_wkfknbzv _TZ3000_n2egfsli    | [Tuya](https://www.zigbee2mqtt.io/supported-devices/#v=Tuya) | [OTA file](https://github.com/slacky1965/tuya_door_sensor_ts0203_zed/raw/refs/heads/main/bin/1141-d3a3-1111114b-tuya_door_sensor_ts0203_zed_model_3.zigbee) | [<img src="doc/images/camera.png" width="20%" height="auto">](doc/images/device_TZ3000_6zvw8ham.jpg) [<img src="doc/images/camera.png" width="20%" height="auto">](doc/images/device_TZ3000_wkfknbzv.jpg) |
-| model_3 | SNZB-04 | [SNZB-04_eWeLink](https://www.zigbee2mqtt.io/devices/SNZB-04_eWeLink.html) | eWeLink | [eWeLink](https://www.zigbee2mqtt.io/supported-devices/#v=eWeLink) | [OTA file](https://github.com/slacky1965/tuya_door_sensor_ts0203_zed/raw/refs/heads/main/bin/1286-0202-1111114b-tuya_door_sensor_ts0203_zed_model_3.zigbee) | [<img src="doc/images/camera.png" width="20%" height="auto">](doc/images/device_SNZB-04_eWeLink.jpg) |
-| model_4 | ZG-102Z | [ZG-102ZA](https://www.zigbee2mqtt.io/devices/ZG-102ZA.html) | HOBEIAN             | [HOBEIAN](https://www.zigbee2mqtt.io/supported-devices/#v=HOBEIAN) | [BIN file](https://github.com/slacky1965/tuya_door_sensor_ts0203_zed/raw/refs/heads/main/bin/tuya_door_sensor_ts0203_zed_model_4_last_version.bin) | [<img src="doc/images/camera.png" width="20%" height="auto">](doc/images/device_ZG-102ZA.jpg) |
-| model_5 | TS0203 | [TS0203](https://www.zigbee2mqtt.io/devices/TS0203.html) | — (плата ZY-ZD03-ZTU_V1.2) | [Tuya](https://www.zigbee2mqtt.io/supported-devices/#v=Tuya) | SWS (UART) | [<img src="doc/images/camera.png" width="20%" height="auto">](doc/images/device_ZY-ZD03-ZTU_front.jpg) [<img src="doc/images/camera.png" width="20%" height="auto">](doc/images/device_ZY-ZD03-ZTU_back.jpg) [<img src="doc/images/camera.png" width="20%" height="auto">](doc/images/device_ZY-ZD03-ZTU_ztu.jpg) [<img src="doc/images/camera.png" width="20%" height="auto">](doc/images/device_ZY-ZD03-ZTU_detail.jpg) |
+- a **Tuya ZY-ZD03-ZTU V1.2** door/window sensor board (Tuya **ZTU** module, Telink **TLSR8258**, CR2032 battery);
+- a **"1-channel 220V AC optocoupler" module** (EL817 optocoupler, MB6M bridge, 150 kΩ / 1 W dropper resistor).
+
+The sensor runs its own firmware from this repository and appears in Zigbee2MQTT as **Creo-DIY `ZTU-230V-PRESENCE`, "230V Presence Sensor"**.
+
+> This repository is a fork of [slacky1965/tuya_door_sensor_ts0203_zed](https://github.com/slacky1965/tuya_door_sensor_ts0203_zed), custom firmware for Tuya TS0203 door sensors. Many thanks to the author. The original description (in Russian) is in [README_original.md](README_original.md).
+
+<img src="doc/presence_230v/din_holder_assembled.jpg" width="40%"/> <img src="doc/presence_230v/assembly.jpg" width="55%"/>
 
 ---
 
-**Автор не несет никакой ответственности, если вы, воспользовавшись этим проектом, превратите свой умный датчик в полоумный.**
+> [!CAUTION]
+> **The optocoupler module is connected directly to 230 V mains. This is dangerous to life.** Do all soldering only with the module disconnected from the mains. The Zigbee board, the battery and the wires to them are galvanically isolated from the mains only by the optocoupler, so never touch anything while 230 V is connected. You do everything at your own risk.
 
-Если у вас другая `Zigbee Model`, или другой `Zigbee Manufacturer` или другое исполнение платы, лучше не заливать, не проверив на совпадение GPIO.
+## Contents
 
-Проверялся в zigbee2mqtt.
+- [What the sensor does](#what-it-does)
+- [Parts](#parts)
+- [Optocoupler module: what to change](#module-mod)
+- [Zigbee board: what to change](#board-mod)
+- [Wiring](#wiring)
+- [Firmware: first flashing (by wire)](#flash-wire)
+- [Firmware: updates (OTA)](#flash-ota)
+- [Zigbee2MQTT](#z2m)
+- [Button and LED](#button-led)
+- [DIN-rail holder (3D printing)](#din)
+- [Building the firmware](#build)
+- [Changelog](#changelog)
 
-## Зачем. 
+## <a id="what-it-does">What the sensor does</a>
 
-По большому счету из-за биндинга. И вроде все хорошо, и кластеры нужные есть.
+- Reports the presence of 230 V (`mains_230v`: `Є` = present, `Немає` = absent) **immediately** when the state changes. The chip wakes up on any level change of the input.
+- Re-sends the current state every **30 minutes**, so that a lost message does not leave a wrong state in Home Assistant for long.
+- Reports battery voltage and percentage.
+- Draws very little current: the optocoupler output uses the chip's internal **1 MΩ pull-up** (about 3 µA while 230 V is present). The external 47 kΩ resistor and the power wire to the module are not needed.
+- Keeps working down to **2.0 V** on the battery (the Telink SDK default cut-off is 2.2 V).
+- Supports firmware updates over the air (OTA) from Zigbee2MQTT.
+- Nothing else: no On/Off binding, groups or scenes (they are in the original door-sensor firmware, but a presence sensor does not need them).
 
-<img src="doc/images/z2m-clusters.jpg"/>
+## <a id="parts">Parts</a>
 
-И даже биндится. Но не работает. Так же выяснилось, что эти датчики с группами тоже не дружат.
+| Part | Notes |
+|---|---|
+| Tuya door sensor on the **ZY-ZD03-ZTU V1.2** board | Must have the **ZTU** module. Other boards may have different GPIOs. |
+| "1-channel 220V AC optocoupler" module | Schematic below. |
+| 10 kΩ resistor, 0.25 W | Added to the module. |
+| CR2032 battery | |
+| Two thin wires | Module → Zigbee board. |
+| DIN-rail holder (optional) | 3D-printed, see [below](#din). |
 
-## Как обновить.
-<details>
-    <summary>Раскрыть</summary>
+## <a id="module-mod">Optocoupler module: what to change</a>
 
-С выходом новой версии `zigbee2mqtt` обновление стало в разы легче. 
+Original module schematic (R2 47 kΩ is the output pull-up, LED1 is the green indicator):
 
-<img src="doc/images/z2m-version.jpg"/>
+<img src="doc/presence_230v/optocoupler_module_schematic_original.png" width="80%"/>
 
-Нужно только переключиться в новый интерфейс - `zigbee2mqtt-windfront`.
+Modified module:
+
+<img src="doc/presence_230v/optocoupler_module_modified.jpg" width="70%"/>
+
+1. **Add a 10 kΩ resistor across the rectifier output** (in parallel with C1 100 µF and the 5.1 V zener Z1). Without it, C1 keeps the optocoupler on for a while after the power goes off, and the "no 230 V" report can be delayed by minutes. With it, C1 discharges in a fraction of a second. The resistor is on the mains side, so it does not drain the battery.
+2. **Remove R2 (47 kΩ, marked "47K" near VCC).** It is the output pull-up. While 230 V is present it draws about 64 µA from the CR2032 continuously, which empties the battery within months. The firmware uses the chip's internal pull-up instead.
+3. **Leave the module's VCC pin unconnected.**
+4. **LED1 (green) is optional.** It is in series with the optocoupler LED, so **do not just remove it**: that would break the circuit. If its light bothers you, cover it with black paint (as in the photo) or replace it with a wire jumper. It is powered from the mains, so it does not affect the battery.
+
+## <a id="board-mod">Zigbee board: what to change</a>
+
+<img src="doc/presence_230v/zigbee_board_wiring.jpg" width="45%"/>
+
+1. **Remove the Hall sensor U3.** The module output takes its place.
+2. **LED D1 is optional.** It blinks briefly on every state change and on button presses. Remove it if you do not need it (as in the photo below); this also saves a little battery. If you want to see that the sensor is working, leave it. The firmware works either way.
+
+<img src="doc/presence_230v/zigbee_board_led_d1_removed.jpg" width="45%"/>
+
+## <a id="wiring">Wiring</a>
+
+| Optocoupler module | Zigbee board |
+|---|---|
+| **OUT** | **pin 2 of the ZTU module (PD7)**, soldered straight to the module pad (white wire in the photos) |
+| **GND** | **GND** of the board (black wire, GND1 pad) |
+| VCC | not connected |
+
+<img src="doc/presence_230v/assembly.jpg" width="80%"/>
+
+Logic: 230 V present → optocoupler on → PD7 = 0 → `mains_230v: Є`. No 230 V → optocoupler off → the internal pull-up gives PD7 = 1 → `mains_230v: Немає`.
+
+## <a id="flash-wire">Firmware: first flashing (by wire)</a>
+
+The stock Tuya firmware cannot be replaced over the air, so the first time you flash the chip by wire, through its **SWS** pin, with an ordinary **USB-UART adapter (3.3 V)**. This uses the [TlsrComProg825x](https://github.com/pvvx/TlsrComProg825x) utility by pvvx (Python + pyserial; `floader.bin` is in the same repository).
+
+The firmware file `ztu_230v_presence_V*.bin` is in [Releases](https://github.com/Creo2005/tuya_door_sensor_ts0203_zed/releases).
+
+**Pins of the ZTU module:** 4 = SWS, 6 = PA0, 13 = GND, 14 = VCC.
+
+**Connection** (tested with a CH340 adapter):
+
+| USB-UART adapter | ZTU module |
+|---|---|
+| GND | pin 13 (GND) |
+| 3.3V | pin 14 (VCC), **remove the battery** |
+| RXD | pin 4 (SWS) |
+| TXD | pin 6 (PA0) |
+| 1 kΩ resistor between the adapter's **TXD and RXD** | |
+
+The ZTU module has no reset pin, so the chip is started by switching its power on while the utility is already trying to connect.
+
+1. Make a backup of the whole flash first (keep it: it is the only way back to the stock firmware):
+
+   ```
+   python TlsrComProg.py -p COM4 -t 5000 rf 0 0x80000 backup_512k.bin
+   ```
+
+   Run the command, then connect 3.3 V to pin 14 during the 5 seconds of `-t 5000`.
+
+2. Erase the firmware and the old Tuya settings. The area from `0x76000` (MAC address and RF calibration) is kept:
+
+   ```
+   python TlsrComProg.py -p COM4 -t 5000 es 0 0x76000
+   ```
+
+3. Write the firmware:
+
+   ```
+   python TlsrComProg.py -p COM4 -t 5000 wf 0 ztu_230v_presence_V1.0.07.bin
+   ```
+
+4. Disconnect the adapter, insert the battery and pair the sensor (hold the button for 5 s).
 
 > [!WARNING]
-> Внимание!!! На момент выхода прошивки конвертор не был добавлен в репозиторий `zigbee-herdsman-converters`, поэтому в этой версии `zigbee2mqtt` [внешний конвертор](zigbee2mqtt/ts0203-z-sld.js) нужно положить в директорию `external_converters` и перегрузить `zigbee2mqtt`. В последующих версиях внешний конвертор будет не нужен.
+> Do not use `ea` (erase all): it also erases the MAC address and calibration data at `0x76000`.
 
-Итак, скачиваем из репозитория нужный файл обновления (какой именно смотрите в таблице вверху). Заходим в устройство. И справа видим в `Firmware version` значок облака. Нам сюда.
+## <a id="flash-ota">Firmware: updates (OTA)</a>
 
-<img src="doc/images/z2m-ota_device.jpg"/>
+When the sensor already runs this firmware, new versions are installed from Zigbee2MQTT, without wires and without opening the case:
 
-Далее выбираем `Custom firmware` из вываливающегося списка.
+1. Download `*.zigbee` from [Releases](https://github.com/Creo2005/tuya_door_sensor_ts0203_zed/releases).
+2. In Zigbee2MQTT open the **OTA** page (or the device page) and press the **cloud with an up arrow** next to the sensor.
+3. **Source** → **Custom firmware**, then **Choose file** and select the `.zigbee` file. Z2M shows the version from the file (for example `App: 1.0 build 7`).
+4. Press the **red update button**. You do not need to press the sensor's button: it polls the coordinator every few seconds and picks up the update by itself.
+5. The update takes 30–60 minutes (the sensor sleeps between small data blocks). Do not switch the 230 V off and do not restart Z2M meanwhile. At the end the sensor reboots with the new version.
 
-<img src="doc/images/z2m-ota_custom_firmware.jpg"/>
+## <a id="z2m">Zigbee2MQTT</a>
 
-После этого выбираем файл.
+The sensor needs the external converter [`zigbee2mqtt/ztu-230v-presence.mjs`](zigbee2mqtt/ztu-230v-presence.mjs) (it also sets the device name and icon).
 
-<img src="doc/images/z2m-ota_file_selection.jpg"/>
+1. Copy the file into the `external_converters` folder next to the Z2M `configuration.yaml` (with the Home Assistant add-on: `/config/zigbee2mqtt/external_converters/`). Keep the `.mjs` extension.
+2. Restart Zigbee2MQTT.
+3. Pair the sensor (hold the button for 5 s). It appears as **Creo-DIY ZTU-230V-PRESENCE**.
 
-Далее нажимаем кнопку на самом датчике, т.е. будим его и жмем обновить.
+Exposed entities:
 
-<img src="doc/images/z2m-ota_update.jpg"/>
+| Entity | Values |
+|---|---|
+| `mains_230v` | `Є` (230 V present) / `Немає` (no 230 V). In Home Assistant this is a `binary_sensor`: `on` = present. |
+| `battery` | % |
+| `voltage` | battery voltage, mV |
+| `linkquality` | added by Z2M |
 
-Чтобы понять, пошло обновление или нет, смотрим на изображение датчика, там должен появиться вращающийся кружок со стрелками. И в `Recent activity` будет отображаться оставшееся время в секундах и сколько загрузили в процентах.
+The state values are in Ukrainian. To use other words, change the two strings `"Є"` and `"Немає"` in the converter (they occur twice: in `convert` and in `exposes`).
 
-<img src="doc/images/z2m-ota_process.jpg"/>
+If the sensor was paired before with the stock firmware or another converter, remove it in Z2M and pair it again, so that Z2M re-reads its model.
 
-Ну и еще это все будет фиксироваться в логе.
+## <a id="button-led">Button and LED</a>
 
-<img src="doc/images/z2m-ota_log.jpg"/>
+| Action | Result |
+|---|---|
+| Short press | Sends the current 230 V state immediately and stays awake for 20 s. If the sensor has lost the network, it tries to rejoin. |
+| Hold for 5 s | Leaves the network and starts pairing (factory reset). |
 
-После завершения обновления датчики из `model_2` и `model_3 TS0203` готовы к спариванию, нужно только разрешить это в `zigbee2mqtt`. Старую версию датчика просто удаляем. 
+The LED D1 (if you kept it) blinks briefly on every state change and button press, blinks while pairing, and lights for 3 s after joining the network.
 
-С датчиками из `model_1` и `model_3 SNZB-04` все еще проще. Достаточно по новой пройти `Интервью` и `Конфигурацию`.
+## <a id="din">DIN-rail holder (3D printing)</a>
 
-   </details>
+The [`CAD`](CAD) folder contains my holder for mounting both boards on a 35 mm DIN rail in an electrical panel:
 
----
+- [`CAD/din-rail-tie1.f3d`](CAD/din-rail-tie1.f3d): Fusion 360 source;
+- [`CAD/din-rail-zip-tie-anchor.step`](CAD/din-rail-zip-tie-anchor.step): STEP for any CAD program.
 
-## Binding
+The optocoupler module is fixed with screws; the Zigbee board sits in the pocket next to it. The holder snaps onto the rail with the printed spring latch.
 
-Тут все просто. Идем в устройство, во вкладку `Bind` и добавляем нужную лампочку или выключатель (не все они умеют).
+<img src="doc/presence_230v/din_holder_front.jpg" width="30%"/> <img src="doc/presence_230v/din_holder_back.jpg" width="30%"/> <img src="doc/presence_230v/din_holder_assembled.jpg" width="30%"/>
 
-<img src="doc/images/z2m-bind.jpg"/>
+## <a id="build">Building the firmware</a>
 
-<img src="doc/images/z2m-bind_result.jpg"/>
+The build is the same as in the original project (Telink TC32 toolchain), with the model `_model_5`:
 
-## Groups
+```
+make PROJECT_MODEL=_model_5 DEBUG="-DUART_PRINTF_MODE=OFF"
+```
 
-Если у вас уже есть какая-то группа с лампочками и вы захотите управлять ими от датчика открытия, то достаточно его просто добавить в эту группу.
+On Windows: `win_make.cmd`. The result is in `bin/`: the `.bin` for wire flashing and the `.zigbee` for OTA.
 
-<img src="doc/images/z2m-group_2device.jpg"/>
+The 230 V sensor code is enabled by `-DPRESENCE_230V=1` (set in the `makefile` for `_model_5`); the battery cut-off is set by `-DBATTERY_SAFETY_THRESHOLD=2000` (mV).
 
----
+## <a id="changelog">Changelog</a>
 
-## Возможности.
+- **1.0.07**
+  - Battery cut-off lowered from 2.2 V to 2.0 V.
+- **1.0.06** (first ZTU-230V-PRESENCE version)
+  - New model `model_5` for the ZY-ZD03-ZTU V1.2 board.
+  - Own device name and Zigbee2MQTT converter; On/Off binding, groups and scenes removed.
+  - Internal 1 MΩ pull-up on the input.
+  - The state is re-sent every 30 minutes.
 
-<img src="doc/images/z2m-exposes.jpg"/>
-
-- `Model number` - номер модели из таблицы вверху.
-- `Contact` - информирует, открыта дверь/окно или закрыта.
-- `Battery` - заряд батарейки в процентах.
-- `Voltage` - напряжение батарейки.
-- `Switch actions` - какую команду посылать при открытии/закрытии.
-- `Delay on` - задержка включения в секундах. От 0 до 120. При значении, равном 0, задержки нет.
-- `Delay off` - задержка выключения в секундах. От 0 до 120. При значении, равном 0, задержки нет.
-- `On command off` - отключить отправку команды `On`.
-- `Off command off` - отключить отправку команды `Off`.
-- `Linkquality` - уровень сигнала в попугаях.
-
----
-
-## Потребление
-
-В дежурном режиме, когда ничего не происходит, средний ток потребления 13-14 мкА.
-
----
-
-Связаться со мной можно в **[Telegram](https://t.me/slacky1965)**.
-
-### Если захотите отблагодарить автора, то это можно сделать через [ЮMoney](https://yoomoney.ru/to/4100118300223495)
-
-## История версий
-- 1.0.01
-	- Начало.
-- 1.0.02
-	- Изменена структура прошивки в области разных датчиков. Теперь она в принципе одна на всё.
-	- Добавлены датчики `_TZ3000_6zvw8ham`, `_TZ3000_wkfknbzv`, `_TZ3000_n2egfsli` и `SNZB-04_eWeLink`.
-	- Добавлены настройки отключения команд `On` и `Off`.
-- 1.0.03
-	- Добавлен датчик `Zbeacon` с короткой платой (см. вторую фото в `model_1`).
-	- Добавлен датчик `ZG-102ZA HOBEIAN` - `model_4`.
-	- Добавлен однократный повтор команд `OnOff`, если ответ на команду не получен в течение 1 секунды.
-- 1.0.04
-	- Изменена первичная настройка GPIO. У датчика `ZG-102ZA HOBEIAN` включение светодиода происходит низким уровнем, из-за чего он все время промаргивает светодиодом, так, как настройка GPIO происходит не только при старте, но и каждый раз, когда чип выходит из состояния сна.
-	- Изменен повтор команд `OnOff`. Сейчас датчик ждет ответа. Если ответ на команду пришел, то повторно команду не высылаем.
-- 1.0.05
-	- Изменен повтор команды `OnOff`. Добавлена проверка доставки команды через `aps ack`. Команда отправляется первый раз, если `aps ack` вернул ошибку, то команда отправляется повторно.
-	- Добавлена повторная отложенная передача команды `OnOff`, если устройство не в сети и требуется `rejoin`. Проверка статуса сети выполняется 3 раза с паузой в 1 секунду. Если за это время датчик не присоединился к сети, то попытки отправить команду прекращаются.
-- 1.0.06
-    - Изменен начальный `Poll rate` с 3-х секунд на 1-ну.
-
-[Наверх](#Top)
-
-
-
+[Back to top](#Top)
