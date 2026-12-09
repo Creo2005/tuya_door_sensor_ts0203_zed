@@ -401,7 +401,7 @@ static inline void app_gpio_init(int anaRes_init_en) {
         case DEVICE_MODEL_5:
             /* ZY-ZD03-ZTU V1.2 - model_5
              *
-             * door gpio   - PD7, as gpio, input
+             * door gpio   - PD7, as gpio, PM_PIN_PULLUP_1M, input
              * button gpio - PC0, as gpio, PM_PIN_PULLUP_1M, input
              * led gpio    - PD3, as gpio, on = 1, off = 0, output
              * debug gpio  - PB1, as gpio, PM_PIN_PULLUP_1M, output
@@ -460,8 +460,8 @@ static inline void app_gpio_init(int anaRes_init_en) {
                 analog_write(0x13, 0x00);
                 // WakeUp src PD0-PD3
                 analog_write(0x14, 0x00);
-                // WakeUp src PD4-PD7 - PD7 (door) no pull, external pull-up
-                analog_write(0x15, 0x00);
+                // WakeUp src PD4-PD7 - PD7 (door) pull-up 1M, no external pull-up needed
+                analog_write(0x15, 0x40);
             }
 
             break;
