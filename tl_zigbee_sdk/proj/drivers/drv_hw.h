@@ -24,7 +24,9 @@
  *******************************************************************************************************/
 #pragma once
 
+#ifndef BATTERY_SAFETY_THRESHOLD
 #define BATTERY_SAFETY_THRESHOLD        2200//2.2v
+#endif
 
 #if defined(MCU_CORE_826x) || defined(MCU_CORE_8258) || defined(MCU_CORE_8278)
     #define SYSTEM_RESET()              mcu_reset()
